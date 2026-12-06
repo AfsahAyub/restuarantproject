@@ -926,15 +926,24 @@ export default function Home() {
 
       <header className="site-header">
         <a href="#home" className="brand">Zestique<span>.</span></a>
-        <nav className="nav-links">
+               <nav className="nav-links">
           <a href="#home">HOME</a>
           <a href="#about">OUR STORY</a>
           <a href="#gallery">EXPERIENCE</a>
           <a href="#menu">MENU</a>
-                  
-              
-                  {!checkingAuth && customer && (
+
+          {!checkingAuth && customer && (
             <>
+              <button
+                type="button"
+                className="cart-button"
+                onClick={() => {
+                  setShowCart((current) => !current);
+                  document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                BAG ({cartCount})
+              </button>
               <a className="admin-nav-link" href="/my-orders">MY ORDERS</a>
               <span className="nav-user">HI, {(customer.name || "").split(" ")[0].toUpperCase()}</span>
               <button type="button" className="admin-nav-link" onClick={handleLogout} disabled={loggingOut}>
@@ -942,9 +951,11 @@ export default function Home() {
               </button>
             </>
           )}
+
           {!checkingAuth && isWaiter && <a className="admin-nav-link" href="/waiter">WAITER PANEL</a>}
           {!checkingAuth && isAdmin && <a className="admin-nav-link" href="/admin">ADMIN DASHBOARD</a>}
-                              {!checkingAuth && !customer && !isAdmin && !isWaiter && (
+
+          {!checkingAuth && !customer && !isAdmin && !isWaiter && (
             <>
               <a className="admin-nav-link" href="/login">CUSTOMER LOGIN</a>
               <a className="admin-nav-link nav-register" href="/register">REGISTER</a>

@@ -107,8 +107,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+       const reason = error instanceof Error ? error.message : "Unknown error";
+
     return NextResponse.json(
-      { message: "Unable to add dish." },
+      { message: `Unable to add dish. (${reason})` },
       { status: 500 }
     );
   }
