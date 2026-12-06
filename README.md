@@ -1,150 +1,86 @@
-# Zestique – Restaurant Website
+# Zestique Restaurant Website
 
-Zestique is a modern and responsive restaurant website developed using Next.js, TypeScript, Tailwind CSS, and Neon PostgreSQL. It provides visitors with an elegant restaurant experience and allows the administrator to manage the restaurant menu through a secure login system.
+A restaurant website built with Next.js, TypeScript, Neon (PostgreSQL) and Better Auth.
+Customers can browse the menu, register, log in, order and track their orders.
+Waiters handle incoming orders, and the admin manages the menu, staff, customers and suggestions.
 
 ## Features
 
-### Public Website
-- Modern and responsive restaurant homepage.
-- Restaurant introduction and story section.
-- Food photography and visual gallery.
-- Dynamic menu loaded from the database.
-- Dish names, descriptions, categories, details, and prices.
+**Customer**
+- Public home page and menu
+- Register and login with show/hide password
+- Cart, with delivery details filled in automatically from the previous order
+- My Orders: order history, live status, "Order Again", favourite dish
+- Loyalty levels (Bronze, Silver, Gold) with an automatic discount
+- Suggestion box
 
-### Admin Panel
-- Secure administrator login.
-- Add new dishes to the restaurant menu.
-- Edit existing dishes.
-- Delete dishes.
-- Refresh menu data.
-- Logout functionality.
-- Admin controls are visible only to authenticated administrators.
+**Waiter**
+- Sees all orders and marks them as completed
+- Sees the customer's level badge
+- Completed orders are recorded per waiter
 
-### Database
-- Neon PostgreSQL database integration.
-- Dynamic menu management.
-- Persistent storage of restaurant dishes.
+**Admin**
+- Dashboard with order counts
+- Order, menu (add, edit, delete, image upload), staff and suggestion management
+- Staff: add, edit, activate/deactivate, reset password, delete
+- Change password
 
-### Authentication and Security
-- Environment variables for administrator credentials.
-- JWT-based session authentication.
-- HTTP-only session cookie.
-- Protected menu management API routes.
-- Server-side authentication checks for administrative operations.
+## Tech Stack
 
-## Technologies Used
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Better Auth, Neon PostgreSQL (`pg`), Cloudinary (dish images)
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Neon PostgreSQL
-- @neondatabase/serverless
-- JWT authentication using jose
+## Setup
 
-## Project Structure
+1. Clone the repository and install the packages:
 
-```text
-zestique/
-├── src/
-│   ├── app/
-│   │   ├── admin/
-│   │   │   └── login/
-│   │   ├── api/
-│   │   │   ├── auth/
-│   │   │   │   ├── login/
-│   │   │   │   ├── logout/
-│   │   │   │   └── me/
-│   │   │   └── menu/
-│   │   └── page.tsx
-│   ├── lib/
-│   │   ├── auth.ts
-│   │   └── db.ts
-├── public/
-├── .env.local
-├── package.json
-└── README.md
-```
+   ```bash
+   git clone https://github.com/AfsahAyub/restuarantproject.git
+   cd restuarantproject
+   npm install
+   ```
 
-## Installation and Setup
+2. Copy `.env.example` to `.env.local` and fill in your own values:
 
-### 1. Clone the Repository
+   | Variable | Meaning |
+   |---|---|
+   | `DATABASE_URL` | Your Neon PostgreSQL connection string |
+   | `BETTER_AUTH_SECRET` | A long random string (32+ characters) |
+   | `BETTER_AUTH_URL` | `http://localhost:3000` for local use |
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
+   Generate a secret with:
 
-### 2. Open the Project Folder
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
 
-```bash
-cd zestique
-```
+3. Create the database tables in the Neon SQL Editor using `schema.sql`.
 
-### 3. Install Dependencies
+4. Create the first admin account. Register normally on `/register`, then run this in the Neon SQL Editor:
 
-```bash
-npm install
-```
+   ```sql
+   UPDATE public."user" SET role = 'admin' WHERE email = 'your-email@example.com';
+   ```
 
-### 4. Configure Environment Variables
+5. Start the development server:
 
-Create a `.env.local` file in the project root and add your own credentials:
+   ```bash
+   npm run dev
+   ```
 
-```env
-DATABASE_URL=your_neon_database_connection_string
-AUTH_USERNAME=your_admin_username
-AUTH_PASSWORD=your_admin_password
-AUTH_SECRET=your_long_random_secret
-```
+   Open http://localhost:3000
 
-Do not share your actual credentials or upload `.env.local` to GitHub.
+## User Roles
 
-### 5. Run the Development Server
-
-```bash
-npm run dev
-```
-
-Open the following address in your browser:
-
-```text
-http://localhost:3000
-```
-
-## Website Pages
-
-| Page | Description |
-|---|---|
-| `/` | Public restaurant homepage |
-| `/admin/login` | Administrator login |
-
-## API Routes
-
-| API Route | Method | Purpose |
+| Role | How it is created | Access |
 |---|---|---|
-| `/api/auth/login` | POST | Administrator login |
-| `/api/auth/me` | GET | Check administrator session |
-| `/api/auth/logout` | POST | Administrator logout |
-| `/api/menu` | GET | Retrieve menu dishes |
-| `/api/menu` | POST | Add a new dish |
-| `/api/menu/[id]` | PATCH | Update an existing dish |
-| `/api/menu/[id]` | DELETE | Delete a dish |
+| Customer | Register on `/register` | Menu, cart, orders, suggestions |
+| Waiter | Created by the admin in Staff Management | Order handling only |
+| Admin | Set in the database (step 4) | Everything |
 
-## Database
+Staff log in with the **Staff Login** link in the navigation bar.
 
-The project uses Neon PostgreSQL to store restaurant menu information.
+## Security Notes
 
-The `public.menu_items` table contains:
-
-- `id`
-- `name`
-- `category`
-- `description`
-- `detail`
-- `price`
-- `is_available`
-
-## Developer
-
-Zestique Restaurant Website Project
-
+- `.env.local` is listed in `.gitignore` and is never committed.
+- Discounts and order totals are calculated on the server, never trusted from the browser.
+- Admin and waiter routes are verified on the server on every request.
