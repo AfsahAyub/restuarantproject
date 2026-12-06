@@ -33,7 +33,19 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { name, category, description, detail, price } = body;
+        const clean = (value: unknown) =>
+      typeof value === "string"
+        ? value
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+            .replace(/[\u200B-\u200D\uFEFF]/g, "")
+            .trim()
+        : value;
+
+    const name = clean(body.name);
+    const category = clean(body.category);
+    const description = clean(body.description);
+    const detail = clean(body.detail);
+    const price = body.price;
     const image_url =
       typeof body.image_url === "string" && body.image_url.trim()
         ? body.image_url.trim()
@@ -87,7 +99,14 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Add dish error:", error);
+    const code = (error as { code?: string }).code;
 
+    if (code === "22001") {
+      return NextResponse.json(
+        { message: "One of the fields is too long. Please shorten the text." },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
       { message: "Unable to add dish." },
       { status: 500 }

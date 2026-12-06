@@ -20,7 +20,7 @@ export default function LoginPage() {
     const type = new URLSearchParams(window.location.search).get("type");
     setIsStaff(type === "staff");
   }, []);
-    async function handleLogin(event: FormEvent<HTMLFormElement>) {
+      async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     setLoading(true);
@@ -42,8 +42,11 @@ export default function LoginPage() {
       try {
         const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
         const me = await meResponse.json();
+
         if (me.role === "waiter") {
           destination = "/waiter";
+        } else if (me.role === "admin") {
+          destination = "/admin";
         }
       } catch {
         destination = "/";

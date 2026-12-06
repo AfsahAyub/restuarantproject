@@ -715,7 +715,7 @@ export default function AdminPage() {
     { id: "menu", label: "Menu Management", icon: "☷", hint: "Dishes & prices" },
     { id: "staff", label: "Staff Management", icon: "♙", hint: "Team access" },
         { id: "suggestions", label: "Suggestions", icon: "✎", hint: "Customer feedback" },
-            { id: "customers", label: "Customers", icon: "☺", hint: "Orders & levels" },
+          
   ];
 
   const pageTitle: Record<Section, string> = {
@@ -857,7 +857,7 @@ export default function AdminPage() {
             <section className="z-panel">
               <div className="z-panel-heading">
                 <div><span className="z-eyebrow">YOUR VIP LIST</span><h3>Top Customers</h3></div>
-                <button className="z-text-button" onClick={() => changeSection("customers")}>View all customers →</button>
+                <button className="z-text-button" onClick={() => changeSection("orders")}>View all orders →</button>
               </div>
               {customers.length === 0 ? (
                 <div className="z-empty">No customer orders yet.</div>
@@ -924,13 +924,10 @@ export default function AdminPage() {
                   <article className="z-order-card" key={order.id}>
                     <div className="z-order-card-head">
                       <div><span className="z-eyebrow">ORDER #{order.id}</span><h4>{order.customer_name || "Customer"}</h4>
-                      {order.customer_level && (
+                                           {order.customer_level && (
                         <div className="z-cust-row">
                           <span className={`z-level ${order.customer_level.toLowerCase()}`}>{order.customer_level.toUpperCase()}</span>
-                          <span className="z-cust-meta">{order.completed_orders ?? 0} completed order(s)</span>
-                          {Number(order.discount_amount || 0) > 0 && (
-                            <span className="z-cust-discount">{Number(order.discount_percent)}% loyalty discount applied (− {formatPrice(Number(order.discount_amount))})</span>
-                          )}
+                          <span className="z-cust-meta">{order.total_orders ?? 0} order(s) · {order.completed_orders ?? 0} completed</span>
                         </div>
                       )}<small>{new Date(order.created_at).toLocaleString("en-PK")}</small></div>
                       <span className={`z-status ${order.status.toLowerCase() === "completed" ? "done" : "pending"}`}>{order.status}</span>
@@ -944,10 +941,14 @@ export default function AdminPage() {
                       <strong>Ordered Items</strong>
                       {order.items?.map((item) => <div className="z-item-row" key={item.id}><span>{item.name} × {item.quantity}</span><span>{formatPrice(Number(item.unitPrice) * item.quantity)}</span></div>)}
                     </div>
-                    <div className="z-order-foot"><div><small>Order Total</small><strong>{formatPrice(order.total)}</strong></div>
-                      {order.status.toLowerCase() === "pending" ?
-                        <button className="z-primary-button" onClick={() => void updateOrderStatus(order.id, "Completed")} disabled={updatingId === order.id}>{updatingId === order.id ? "Updating…" : "Mark as Completed"}</button> :
-                        <button className="z-secondary-button" onClick={() => void updateOrderStatus(order.id, "Pending")} disabled={updatingId === order.id}>{updatingId === order.id ? "Updating…" : "Reopen Order"}</button>}
+                    <div className="z-order-foot"><div>
+                      {Number(order.discount_amount || 0) > 0 && (
+                        <small className="z-cust-discount">{Number(order.discount_percent)}% loyalty discount: − {formatPrice(Number(order.discount_amount))}</small>
+                      )}
+                      <small>Order Total</small><strong>{formatPrice(order.total)}</strong></div>
+                                            {order.status.toLowerCase() === "pending" && (
+                        <button className="z-primary-button" onClick={() => void updateOrderStatus(order.id, "Completed")} disabled={updatingId === order.id}>{updatingId === order.id ? "Updating…" : "Mark as Completed"}</button>
+                      )}
                     </div>
                   </article>
                 ))}
