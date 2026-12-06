@@ -931,23 +931,8 @@ export default function Home() {
           <a href="#about">OUR STORY</a>
           <a href="#gallery">EXPERIENCE</a>
           <a href="#menu">MENU</a>
-                              <a href={isAdmin ? "/admin#suggestions" : "#suggestions"}>SUGGESTIONS</a>
-                   {!checkingAuth && !isAdmin && !isWaiter && (
-            <button
-              type="button"
-              className="cart-button"
-              onClick={() => {
-                if (customer) {
-                  setShowCart((current) => !current);
-                  document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
-                } else {
-                  setPopup({ type: "login", name: "" });
-                }
-              }}
-            >
-              BAG ({cartCount})
-            </button>
-          )}
+                  
+              
                   {!checkingAuth && customer && (
             <>
               <a className="admin-nav-link" href="/my-orders">MY ORDERS</a>
